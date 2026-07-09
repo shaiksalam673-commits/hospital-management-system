@@ -1,0 +1,121 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "MediSwift EHR API",
+    "description": "Production REST API for Hospital Management System (HMS). Supports JWT authorization and Role-Based Access Control (RBAC).",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Local Development Server"
+    }
+  ],
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "summary": "Staff authentication",
+        "description": "Logs in Staff member (Admin, Doctor, Receptionist) and returns access token + sets HTTP-only refresh cookie.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": { "type": "string", "example": "admin@mediswift.com" },
+                  "password": { "type": "string", "example": "Password@123" }
+                },
+                "required": ["email", "password"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "success" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "user": {
+                          "type": "object",
+                          "properties": {
+                            "id": { "type": "string", "example": "uuid-1289" },
+                            "name": { "type": "string", "example": "Dr. Arthur Pendragon" },
+                            "role": { "type": "string", "example": "ADMIN" }
+                          }
+                        },
+                        "accessToken": { "type": "string", "example": "eyJhbGciOiJIUzI1NiIsIn..." }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Invalid credentials" }
+        }
+      }
+    },
+    "/patients": {
+      "get": {
+        "summary": "List patients registry",
+        "description": "Returns search list of outpatient medical files. Requires ADMIN, DOCTOR, or RECEPTIONIST privileges.",
+        "parameters": [
+          { "name": "search", "in": "query", "schema": { "type": "string" }, "description": "Filter by name or MRN" },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": {
+          "200": { "description": "Successful retrieval" },
+          "401": { "description": "Unauthorized access token" }
+        },
+        "security": [{ "bearerAuth": [] }]
+      },
+      "post": {
+        "summary": "Create patient record",
+        "description": "Initializes a new EMR card with auto generated MRN sequence. Requires ADMIN or RECEPTIONIST privilege.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string", "example": "Jane Doe" },
+                  "dob": { "type": "string", "format": "date", "example": "1990-05-15" },
+                  "age": { "type": "integer", "example": 36 },
+                  "gender": { "type": "string", "example": "Female" },
+                  "bloodGroup": { "type": "string", "example": "O+" },
+                  "phone": { "type": "string", "example": "+1-555-9011" },
+                  "address": { "type": "string", "example": "123 Elm St, NY" },
+                  "emergencyContact": { "type": "string", "example": "John Doe (+1-555-9012)" }
+                },
+                "required": ["name", "dob", "age", "gender", "bloodGroup", "phone", "address", "emergencyContact"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Record initialized" }
+        },
+        "security": [{ "bearerAuth": [] }]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

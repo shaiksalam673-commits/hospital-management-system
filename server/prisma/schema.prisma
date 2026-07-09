@@ -1,0 +1,190 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  password      String
+  name          String
+  role          String         // "ADMIN", "DOCTOR", "RECEPTIONIST"
+  isActive      Boolean        @default(true)
+  phone         String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  doctor        Doctor?
+  notifications Notification[]
+  auditLogs     AuditLog[]
+}
+
+model Department {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  code        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  doctors     Doctor[]
+}
+
+model Doctor {
+  id             String       @id @default(uuid())
+  userId         String       @unique
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  departmentId   String
+  department     Department   @relation(fields: [departmentId], references: [id])
+  specialization String
+  qualification  String
+  experience     Int          // in years
+  workingHours   String       // e.g. "09:00 - 17:00"
+  consultationFee Decimal     
+  availability   Boolean      @default(true)
+  appointments   Appointment[]
+  labReports     LaboratoryReport[]
+}
+
+model Patient {
+  id               String             @id @default(uuid())
+  mrn              String             @unique // Medical Record Number
+  name             String
+  photo            String?
+  age              Int
+  dob              DateTime
+  gender           String
+  bloodGroup       String
+  phone            String
+  email            String?
+  address          String
+  emergencyContact String
+  insuranceDetails String?
+  allergies        String?
+  medicalHistory   String?            
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  appointments     Appointment[]
+  bills            Bill[]
+  labReports       LaboratoryReport[]
+}
+
+model Appointment {
+  id            String            @id @default(uuid())
+  patientId     String
+  patient       Patient           @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctorId      String
+  doctor        Doctor            @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  dateTime      DateTime
+  status        String            @default("PENDING") // "PENDING", "CONFIRMED", "CANCELLED", "COMPLETED"
+  notes         String?           
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  bills         Bill[]
+}
+
+model Bill {
+  id                 String       @id @default(uuid())
+  invoiceNumber      String       @unique
+  patientId          String
+  patient            Patient      @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  appointmentId      String?
+  appointment        Appointment? @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  consultationCharges Decimal     @default(0.00)
+  medicineCharges    Decimal      @default(0.00)
+  labCharges         Decimal      @default(0.00)
+  discount           Decimal      @default(0.00)
+  tax                Decimal      @default(0.00)
+  total              Decimal      
+  status             String       @default("UNPAID") // "UNPAID", "PARTIAL", "PAID", "VOID"
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  payments           Payment[]
+}
+
+model Payment {
+  id            String        @id @default(uuid())
+  billId        String
+  bill          Bill          @relation(fields: [billId], references: [id], onDelete: Cascade)
+  amount        Decimal       
+  method        String        // "CASH", "CARD", "INSURANCE", "BANK_TRANSFER"
+  transactionId String?       @unique
+  createdAt     DateTime      @default(now())
+}
+
+model Supplier {
+  id          String     @id @default(uuid())
+  name        String     @unique
+  contactName String?
+  phone       String
+  email       String?
+  address     String?
+  medicines   Medicine[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Medicine {
+  id           String    @id @default(uuid())
+  code         String    @unique // SKU / Medicine Code
+  name         String
+  batchNumber  String
+  expiryDate   DateTime
+  supplierId   String
+  supplier     Supplier  @relation(fields: [supplierId], references: [id])
+  purchasePrice Decimal   
+  sellingPrice Decimal   
+  currentStock Int
+  minimumStock Int       @default(10) // Threshold for alerts
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model LaboratoryReport {
+  id             String       @id @default(uuid())
+  testName       String
+  patientId      String
+  patient        Patient      @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctorId       String
+  doctor         Doctor       @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  testDate       DateTime     @default(now())
+  resultSummary  String?      
+  attachmentUrl  String?      // PDF path
+  status         String       @default("PENDING") // "PENDING", "COMPLETED", "CANCELLED"
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  ipAddress String?
+  details   String?  
+  createdAt DateTime @default(now())
+}
+
+model HospitalSettings {
+  id             Int      @id @default(1)
+  name           String   @default("MediSwift General Hospital")
+  logoUrl        String?
+  phone          String   @default("+1-555-0199")
+  email          String   @default("contact@mediswift.com")
+  address        String   @default("100 Medical Plaza, Healthcare City, HC 90210")
+  primaryColor   String   @default("#0f766e") // Teal-700
+  secondaryColor String   @default("#ffffff")
+  updatedAt      DateTime @updatedAt
+}
