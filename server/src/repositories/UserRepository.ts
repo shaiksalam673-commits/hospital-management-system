@@ -2,14 +2,14 @@ import prisma from '../config/prisma';
 import { User, Prisma } from '@prisma/client';
 
 export class UserRepository {
-  async findById(id: string): Promise<User | null> {
+  async findById(id: string): Promise<any> {
     return prisma.user.findUnique({
       where: { id },
       include: { doctor: true },
     });
   }
 
-  async findByEmail(email: string): Promise<User | null> {
+  async findByEmail(email: string): Promise<any> {
     return prisma.user.findUnique({
       where: { email },
       include: { doctor: true },

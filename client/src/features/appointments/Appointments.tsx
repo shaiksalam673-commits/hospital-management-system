@@ -401,8 +401,8 @@ export const Appointments: React.FC = () => {
                     ))}
                   </div>
                 )}
-                {formErrors.patientId && (
-                  <p className="text-[10px] mt-0.5 text-rose-600 font-semibold">{formErrors.patientId.message}</p>
+                {errors.patientId && (
+                  <p className="text-[10px] mt-0.5 text-rose-600 font-semibold">{errors.patientId.message}</p>
                 )}
               </div>
 
@@ -420,8 +420,8 @@ export const Appointments: React.FC = () => {
                     </option>
                   ))}
                 </select>
-                {formErrors.doctorId && (
-                  <p className="text-[10px] mt-0.5 text-rose-600 font-semibold">{formErrors.doctorId.message}</p>
+                {errors.doctorId && (
+                  <p className="text-[10px] mt-0.5 text-rose-600 font-semibold">{errors.doctorId.message}</p>
                 )}
               </div>
 
@@ -433,8 +433,8 @@ export const Appointments: React.FC = () => {
                   {...register('dateTime')}
                   className="mt-1 w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm"
                 />
-                {formErrors.dateTime && (
-                  <p className="text-[10px] mt-0.5 text-rose-600 font-semibold">{formErrors.dateTime.message}</p>
+                {errors.dateTime && (
+                  <p className="text-[10px] mt-0.5 text-rose-600 font-semibold">{errors.dateTime.message}</p>
                 )}
               </div>
 
